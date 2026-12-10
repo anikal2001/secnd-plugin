@@ -32,23 +32,24 @@ The seller's explicit instructions outrank everything in this skill and in the o
 
 ## Rules that never bend
 
-1. `delist_listings`, `mark_sold`, `update_prices` and `bulk_update_listings` are dry runs by default. Call them once, show the seller the plan the tool returns, and only after an explicit yes call again with `dryRun: false`.
-2. `submit_listing` publishes live listings on external marketplaces. Before calling it, show the products and the marketplaces and wait for an explicit yes.
-3. Never invent product ids. Get them from `query_data`, `get_marketplace_listings`, `search`, or the result of `create_listing_draft`.
-4. Rate limit: 60 requests per minute per connection. For many items use `run_batch`.
+1. `delist_listings`, `mark_sold` and `bulk_update_listings` are dry runs by default. Call them once, show the seller the plan the tool returns, and only after an explicit yes call again with `dryRun: false` and the `planToken`.
+2. Listing edits, price included, go through `edit_listings`. It changes nothing: it returns a proposal and shows the seller a card with Apply and a toggle for each marketplace. The seller applies from the card, or approves in chat and you call `apply_listing_edits` with the `proposalId` and the approved `changeIds`. Apply saves in Secnd and sends the edit to the listing's marketplaces.
+3. `submit_listing` publishes live listings on external marketplaces. Before calling it, show the products and the marketplaces and wait for an explicit yes.
+4. Never invent product ids. Get them from `query_data`, `get_marketplace_listings`, `search`, or the result of `create_listing_draft`.
+5. Rate limit: 60 requests per minute per connection. For many items use `run_batch`.
 
 ## Which tool
 
 | Need | Tool |
 |---|---|
 | Find products, orders, customers; counts and totals | `query_data` (entity, search, filters, mode list/count/summary) |
-| Quick catalog or help search with links | `search` then `fetch` |
+| Quick catalog or help search with links | `search` then `fetch` (a product fetch includes its details, colour among them, measurements and shipping) |
 | Where is an item listed, is it still live | `get_marketplace_listings` (skus / titles / productIds, `verifyLive`) |
 | Price an item | `suggest_pricing` |
 | Create a draft | `create_listing_draft` (public image URLs in `imageUrls`) |
 | Photos that are local files | `request_photo_uploads` then upload then `attach_uploaded_photos` |
 | Publish | `submit_listing` then `get_listing_results` |
-| Change prices | `update_prices` (dry run first) |
+| Edit listings, price included | `edit_listings` (seller applies from the card, or `apply_listing_edits` after a yes in chat), then `get_listing_edits` |
 | End listings | `delist_listings` (dry run first) then `get_delist_results` |
 | Sold elsewhere | `mark_sold` (dry run first) then `get_delist_results` |
 | Several reads or draft steps at once | `run_batch` |
